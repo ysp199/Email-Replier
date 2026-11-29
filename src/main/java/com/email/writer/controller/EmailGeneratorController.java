@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/email")
+@CrossOrigin(origins = "*")
 public class EmailGeneratorController {
 
     private final EmailGeneratorService emailGeneratorService;
@@ -18,6 +19,10 @@ public class EmailGeneratorController {
 
     @PostMapping("/generate")
     public ResponseEntity<String> generateEmail(@RequestBody EmailRequestDto emailRequest){
+        if (emailRequest.getContent() == null || emailRequest.getContent().isBlank()) {
+            return ResponseEntity.badRequest().body("Email content is required.");
+        }
+
         String response = emailGeneratorService.generateEmail(emailRequest);
         return ResponseEntity.status(HttpStatus.OK).body(response);
 
